@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  --parcel: #e5e3da;
+  --cream: #f5efc6;
+  --chambray: #a9c0cb;
+  --cerulean: #a5bcd6;
+  --chartreuse: #bfb065;
+  --capers: #53461c;
+  --oxblood: #5a1d22;
+  --sceptre: #4d0e12;
+  --soil: #4a2e27;
+  --fig: #29100c;
+  --java: #231815;
+
+  --paper: var(--parcel);
+  --ink: var(--fig);
+  --wine: var(--oxblood);
+  --gold: var(--chartreuse);
+  --pink: var(--chartreuse);
+}
+
+html {
+  background: var(--parcel);
+}
+
+body {
+  color: var(--fig);
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.1rem;
+  min-height: 100vh;
+  background-color: var(--parcel);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.1  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.script {
+  font-family: var(--font-script), cursive;
+  font-weight: 400;
+}
+
+.typewriter {
+  font-family: var(--font-typewriter), monospace;
+}
+
+.pill {
+  font-family: var(--font-typewriter), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--fig);
+  border-radius: 999px;
+  padding: 1px 10px;
+  background: rgba(245, 239, 198, 0.7);
+}
+
+.field {
+  background: rgba(245, 239, 198, 0.7);
+  border: 1.5px solid var(--oxblood);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-family: var(--font-serif), serif;
+  font-size: 1.1rem;
+  color: var(--fig);
+}
+
+.field:focus {
+  outline: 3px solid var(--chambray);
+}
+
+.btn-wine {
+  background: var(--oxblood);
+  color: var(--cream);
+  border-radius: 4px;
+  padding: 10px 24px;
+  font-family: var(--font-typewriter), monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 0 var(--sceptre);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.btn-wine:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--sceptre);
+}
