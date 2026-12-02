@@ -204,7 +204,7 @@ function IdCard({ currently }: { currently: string }) {
           <Cell
             label="Occupation"
             ph="YOUR OCCUPATION HERE"
-            hand="software developer"
+            hand="whimsy diva"
             className="border-b border-[#1a1a1a]"
           />
           <div className="grid grid-cols-[1.25fr_1fr] border-b border-[#1a1a1a]">
