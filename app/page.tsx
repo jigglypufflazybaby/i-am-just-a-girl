@@ -127,17 +127,16 @@ function Cell({
         {ph}
       </p>
       <p
-        className="absolute bottom-1 right-3 text-right"
-        style={{
-          fontFamily: "var(--font-hand), cursive",
-          fontSize: "1.45rem",
-          lineHeight: 1,
-          color: "#111",
-          transform: "rotate(-2deg)",
-        }}
-      >
-        {hand}
-      </p>
+  className="script absolute bottom-1 right-3 text-right"
+  style={{
+    fontSize: "1.45rem",
+    lineHeight: 1,
+    color: "#111",
+    transform: "rotate(-2deg)",
+  }}
+>
+  {hand}
+</p>
     </div>
   );
 }
@@ -205,7 +204,7 @@ function IdCard({ currently }: { currently: string }) {
           <Cell
             label="Occupation"
             ph="YOUR OCCUPATION HERE"
-            hand="software developer"
+            hand="whimsy diva"
             className="border-b border-[#1a1a1a]"
           />
           <div className="grid grid-cols-[1.25fr_1fr] border-b border-[#1a1a1a]">
