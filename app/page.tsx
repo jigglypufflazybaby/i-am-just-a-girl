@@ -127,17 +127,16 @@ function Cell({
         {ph}
       </p>
       <p
-        className="absolute bottom-1 right-3 text-right"
-        style={{
-          fontFamily: "var(--font-hand), cursive",
-          fontSize: "1.45rem",
-          lineHeight: 1,
-          color: "#111",
-          transform: "rotate(-2deg)",
-        }}
-      >
-        {hand}
-      </p>
+  className="script absolute bottom-1 right-3 text-right"
+  style={{
+    fontSize: "1.45rem",
+    lineHeight: 1,
+    color: "#111",
+    transform: "rotate(-2deg)",
+  }}
+>
+  {hand}
+</p>
     </div>
   );
 }
