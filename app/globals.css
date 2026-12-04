@@ -21,10 +21,13 @@
 }
 
 html {
-  background: var(--parcel);
+  overflow-x: clip;
+  background-color: var(--parcel);
+  background-image: none;
 }
 
 body {
+  overflow-x: clip;
   color: var(--fig);
   font-family: var(--font-serif), Georgia, serif;
   font-size: 1.1rem;

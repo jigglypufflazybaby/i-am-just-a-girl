@@ -3,7 +3,6 @@ import {
   Pinyon_Script,
   Cormorant_Garamond,
   Courier_Prime,
-  Caveat,
 } from "next/font/google";
 import "./globals.css";
 
@@ -25,11 +24,6 @@ const mono = Courier_Prime({
   variable: "--font-typewriter",
 });
 
-const hand = Caveat({
-  subsets: ["latin"],
-  variable: "--font-hand",
-});
-
 export const metadata: Metadata = {
   title: "I am just a girl",
   description: "my interests",
@@ -43,7 +37,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${script.variable} ${serif.variable} ${mono.variable} ${hand.variable}`}
+      className={`${script.variable} ${serif.variable} ${mono.variable}`}
     >
       <body>{children}</body>
     </html>
