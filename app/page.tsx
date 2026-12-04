@@ -71,18 +71,30 @@ function Trinket({
   );
 }
 
+/** The second photo inside the keepsake tin. */
+const TIN_PHOTO = "/me.jpg";
+
+/** A little leather journal, built from the leather texture. */
+function JournalTrinket() {
+  return (
+    <span className="journal-trinket scroll-fly" aria-hidden="true">
+      <span className="journal-trinket-pages" />
+      <span className="journal-trinket-cover">
+        <span className="journal-trinket-title script">notes</span>
+        <span className="journal-trinket-heart">♥</span>
+      </span>
+      <span className="journal-trinket-strap" />
+      <span className="journal-trinket-ribbon" />
+    </span>
+  );
+}
+
 function LidNoteScene() {
   return (
     <figure
       className="lid-note-scene scroll-fly"
       aria-label="A little note tucked into a silver keepsake tin"
     >
-      <span className="lid-note-scrap lid-note-scrap-left" aria-hidden="true">
-        KEEP · RARE · CLOSE
-      </span>
-      <span className="lid-note-scrap lid-note-scrap-right" aria-hidden="true">
-        LITTLE THINGS / 24
-      </span>
       <Image
         className="lid-note-art"
         src="/contact/files%20(8)/lid-trinket.png"
@@ -98,6 +110,28 @@ function LidNoteScene() {
         className="lid-note-matcha"
       />
       <figcaption className="lid-note-copy script">stay soft, stay sharp</figcaption>
+      <div className="lid-note-decor" aria-hidden="true">
+        <span className="lid-note-pearls" />
+        <span className="lid-note-heart lid-note-heart-a">♥</span>
+        <span className="lid-note-heart lid-note-heart-b">♥</span>
+        <span className="lid-note-bow" />
+        <Image
+          src="/contact/files%20(8)/miffi-pin.png"
+          alt=""
+          width={396}
+          height={517}
+          className="lid-note-miffi"
+          unoptimized
+        />
+        <Image
+          src="/contact/files%20(8)/lily.png"
+          alt=""
+          width={664}
+          height={900}
+          className="lid-note-lily"
+          unoptimized
+        />
+      </div>
       <div className="lid-note-trinkets" aria-hidden="true">
         <div className="lid-note-polaroid">
           <div className="lid-note-polaroid-image">
@@ -119,8 +153,28 @@ function LidNoteScene() {
           className="lid-note-item lid-note-compact"
           unoptimized
         />
-        <div className="lid-note-keychain"><span>8</span></div>
-        <span className="lid-note-keepsake-note typewriter">KEEP CLOSE · 04.24</span>
+        {/* Second photo, in a lace frame. Swap TIN_PHOTO for the new picture when it lands in public/. */}
+        <div className="lid-note-lace-photo">
+          <div className="lid-note-lace-photo-image">
+            <Image src={TIN_PHOTO} alt="" fill sizes="70px" unoptimized />
+          </div>
+          <Image
+            src="/contact/files%20(8)/lace.png"
+            alt=""
+            width={656}
+            height={895}
+            className="lid-note-lace-photo-frame"
+            unoptimized
+          />
+        </div>
+        <Image
+          src="/contact/files%20(8)/typewriter-cutout.png"
+          alt=""
+          width={500}
+          height={500}
+          className="lid-note-item lid-note-typewriter"
+          unoptimized
+        />
       </div>
     </figure>
   );
@@ -377,16 +431,10 @@ function Television({ today }: { today: string }) {
           unoptimized
         />
         <Trinket
-          src="/contact/files%20(8)/typewriter-cutout.png"
-          width={500}
-          height={500}
-          className="tv-wall-trinket tv-wall-typewriter"
-        />
-        <Trinket
-          src="/contact/files%20(8)/cherries-trinket.png"
+          src="/contact/files%20(8)/monstera-leaf-trinket.png"
           width={620}
-          height={665}
-          className="tv-wall-trinket tv-wall-cherries"
+          height={750}
+          className="tv-wall-trinket tv-wall-leaf"
         />
         <div className="tv-moodboard-pad scroll-fly">
           <Image
@@ -400,7 +448,7 @@ function Television({ today }: { today: string }) {
           />
           <p className="tv-moodboard-pad-date script">{today}</p>
         </div>
-        <figure className="tv-set">
+        <figure className="tv-set scroll-fly">
           <div className="tv-frame">
             <div className="tv-screen-window">
               <video
@@ -475,11 +523,16 @@ const PINNED = [
 ];
 
 export default async function Home() {
+  // If the database is unreachable, still render the page (with no entries) instead of crashing.
   const latest = await db
     .select()
     .from(entries)
     .orderBy(desc(entries.createdAt))
-    .limit(80);
+    .limit(80)
+    .catch((error: unknown) => {
+      console.error("Could not load entries:", error);
+      return [] as (typeof entries.$inferSelect)[];
+    });
 
   const hero = latest.find((e) => e.imageUrl);
   const withImg = latest.filter((e) => e.imageUrl && e !== hero);
@@ -531,10 +584,10 @@ export default async function Home() {
       <div className="intro-layout scroll-fly">
         <div className="intro-id-wrap scroll-fly">
           <Trinket
-            src="/contact/files%20(8)/monstera-leaf-trinket.png"
+            src="/contact/files%20(8)/cherries-trinket.png"
             width={620}
-            height={750}
-            className="id-scene-trinket id-trinket-leaf"
+            height={665}
+            className="id-scene-trinket id-trinket-cherries"
             style={scatteredTrinketStyle([75, 78], [-1.6, 1.4])}
           />
           <Trinket
@@ -542,7 +595,7 @@ export default async function Home() {
             width={724}
             height={667}
             className="id-scene-trinket id-trinket-orchid"
-            style={scatteredTrinketStyle([19, 22], [-3.4, -1.1])}
+            style={scatteredTrinketStyle([40, 44], [-3.4, -1.1])}
           />
           <Trinket
             src="/contact/files%20(8)/star-trinket.png"
@@ -550,11 +603,7 @@ export default async function Home() {
             height={457}
             className="id-scene-trinket id-trinket-star"
           />
-          <span className="id-ticket-trinket scroll-fly" aria-hidden="true">
-            STAY
-            <br />
-            GOLD
-          </span>
+          <JournalTrinket />
           <IdCard currently={currently} />
         </div>
         <LidNoteScene />
