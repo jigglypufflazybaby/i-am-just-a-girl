@@ -1,10 +1,17 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { desc } from "drizzle-orm";
 import { db } from "@/db";
 import { entries } from "@/db/schema";
 import { CATEGORIES } from "@/db/categories";
+import { findMusicPreview } from "@/db/lookup";
+import { ContactEnvelope } from "@/components/ContactEnvelope";
+import { FlipCard } from "@/components/FlipCard";
+import { MusicPlayer } from "@/components/MusicPlayer";
+import { RandomSassyPhrase } from "@/components/RandomSassyPhrase";
 import { Vinyl } from "@/components/Vinyl";
+import { formatMoodboardDate } from "@/lib/format-moodboard-date";
 import "./anim.css";
 
 export const dynamic = "force-dynamic";
@@ -15,70 +22,132 @@ const BLACK = "#1a1a1a";
 const from = (x: string, y: string, r = "0deg"): CSSProperties =>
   ({ "--fx": x, "--fy": y, "--fr": r }) as CSSProperties;
 
-function Star({ size = 40, className = "", style }: { size?: number; className?: string; style?: CSSProperties }) {
+type ScatteredTrinketStyle = CSSProperties & {
+  "--trinket-top": string;
+  "--trinket-left": string;
+  "--trinket-left-mobile": string;
+};
+
+function randomBetween(min: number, max: number) {
+  return min + Math.random() * (max - min);
+}
+
+function scatteredTrinketStyle(
+  topRange: [number, number],
+  leftRange: [number, number],
+): ScatteredTrinketStyle {
+  const left = randomBetween(...leftRange);
+  return {
+    "--trinket-top": `${randomBetween(...topRange).toFixed(1)}%`,
+    "--trinket-left": `${left.toFixed(2)}rem`,
+    "--trinket-left-mobile": `${Math.max(-0.75, Math.min(0.35, left / 3)).toFixed(2)}rem`,
+  };
+}
+
+function Trinket({
+  src,
+  width,
+  height,
+  className = "",
+  style,
+}: {
+  src: string;
+  width: number;
+  height: number;
+  className?: string;
+  style?: CSSProperties;
+}) {
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} className={className} style={style} aria-hidden>
-      <defs>
-        <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.45" stopColor="#99a3a8" />
-          <stop offset="0.6" stopColor="#e9eef0" />
-          <stop offset="1" stopColor="#6c757b" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M50 2 L61 38 L98 50 L61 62 L50 98 L39 62 L2 50 L39 38 Z"
-        fill="url(#silver)"
-        stroke="#5b6368"
-        strokeWidth="1.5"
+    <Image
+      className={`scrapbook-trinket ${className}`}
+      src={src}
+      alt=""
+      width={width}
+      height={height}
+      loading="eager"
+      unoptimized
+      style={style}
+    />
+  );
+}
+
+function LidNoteScene() {
+  return (
+    <figure
+      className="lid-note-scene scroll-fly"
+      aria-label="A little note tucked into a silver keepsake tin"
+    >
+      <span className="lid-note-scrap lid-note-scrap-left" aria-hidden="true">
+        KEEP · RARE · CLOSE
+      </span>
+      <span className="lid-note-scrap lid-note-scrap-right" aria-hidden="true">
+        LITTLE THINGS / 24
+      </span>
+      <Image
+        className="lid-note-art"
+        src="/contact/files%20(8)/lid-trinket.png"
+        alt=""
+        width={736}
+        height={876}
+        unoptimized
       />
-    </svg>
-  );
-}
-
-function Clip({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 30 80" width="26" height="70" className={className} aria-hidden>
-      <path
-        d="M10 70 V18 a9 9 0 0 1 18 0 V60 a6 6 0 0 1 -12 0 V24"
-        fill="none"
-        stroke="#8d969b"
-        strokeWidth="2.5"
-        strokeLinecap="round"
+      <Trinket
+        src="/contact/files%20(8)/matcha-glass-trinket.png"
+        width={470}
+        height={640}
+        className="lid-note-matcha"
       />
-    </svg>
+      <figcaption className="lid-note-copy script">stay soft, stay sharp</figcaption>
+      <div className="lid-note-trinkets" aria-hidden="true">
+        <div className="lid-note-polaroid">
+          <div className="lid-note-polaroid-image">
+            <Image
+              src="/contact/files%20(8)/id-photo.jpg"
+              alt=""
+              fill
+              sizes="80px"
+              unoptimized
+            />
+          </div>
+          <span className="lid-note-polaroid-caption script">little memories</span>
+        </div>
+        <Image
+          src="/contact/files%20(8)/compact-cutout.png"
+          alt=""
+          width={736}
+          height={732}
+          className="lid-note-item lid-note-compact"
+          unoptimized
+        />
+        <div className="lid-note-keychain"><span>8</span></div>
+        <span className="lid-note-keepsake-note typewriter">KEEP CLOSE · 04.24</span>
+      </div>
+    </figure>
   );
 }
 
-function SafetyPin({ className = "" }: { className?: string }) {
+function SpiralPin({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 50 130" width="44" height="115" className={className} aria-hidden>
-      <defs>
-        <linearGradient id="pin" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#f6f6f6" />
-          <stop offset="0.5" stopColor="#8a9094" />
-          <stop offset="1" stopColor="#e4e4e4" />
-        </linearGradient>
-      </defs>
-      <g fill="none" stroke="url(#pin)" strokeWidth="3.2" strokeLinecap="round">
-        <path d="M32 6 C 42 6 42 22 32 22 L 14 108" />
-        <path d="M26 14 L 7 104" />
-      </g>
-      <rect x="1" y="98" width="24" height="24" rx="6" transform="rotate(14 13 110)" fill="url(#pin)" stroke="#6c7378" />
-    </svg>
+    <Image
+      src="/contact/files%20(8)/spiral-trinket.png"
+      alt=""
+      width={308}
+      height={304}
+      className={className}
+      unoptimized
+    />
   );
 }
 
-function Tape({ color, className = "" }: { color: string; className?: string }) {
+function Tape({ className = "" }: { className?: string }) {
   return (
-    <div
-      aria-hidden
-      className={`absolute h-6 w-20 ${className}`}
-      style={{
-        background: color,
-        backgroundImage:
-          "repeating-linear-gradient(45deg, rgba(255,255,255,0.28) 0 4px, transparent 4px 9px)",
-      }}
+    <Image
+      src="/contact/files%20(8)/stor-cutout.png"
+      alt=""
+      width={736}
+      height={736}
+      className={`pointer-events-none absolute h-9 w-9 object-contain ${className}`}
+      unoptimized
     />
   );
 }
@@ -87,7 +156,7 @@ function MyPhoto({ position = "68% 45%" }: { position?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/me.jpg"
+      src="/contact/files%20(8)/id-photo.jpg"
       alt="Riya"
       className="h-full w-full object-cover"
       style={{
@@ -110,7 +179,7 @@ function Cell({
   className?: string;
 }) {
   return (
-    <div className={`relative px-3 pb-2 pt-1.5 ${className}`} style={{ minHeight: 68 }}>
+    <div className={`id-info-cell relative px-3 pb-2 pt-1.5 ${className}`} style={{ minHeight: 68 }}>
       <p
         style={{
           fontFamily: "'Arial Narrow', Arial, sans-serif",
@@ -121,110 +190,259 @@ function Cell({
         {label}
       </p>
       <p
-        className="typewriter text-center text-[13px] tracking-[0.22em]"
+        className="id-info-placeholder typewriter whitespace-nowrap text-center text-[10px] leading-tight tracking-[0.1em] sm:text-[13px] sm:tracking-[0.22em]"
         style={{ color: "#5c5952" }}
       >
         {ph}
       </p>
       <p
-  className="script absolute bottom-1 right-3 text-right"
-  style={{
-    fontSize: "1.45rem",
-    lineHeight: 1,
-    color: "#111",
-    transform: "rotate(-2deg)",
-  }}
->
-  {hand}
-</p>
+        className="id-info-hand script absolute bottom-1 right-3 whitespace-nowrap text-right"
+        style={{
+          fontSize: "clamp(1.05rem, 3.7vw, 1.45rem)",
+          lineHeight: 1,
+          color: "#111",
+          transform: "rotate(-2deg)",
+        }}
+      >
+        {hand}
+      </p>
     </div>
   );
 }
 
 function IdCard({ currently }: { currently: string }) {
   return (
-    <section className="land mx-auto mt-10 w-full max-w-xl">
-      <div
-        className="p-6 sm:p-8"
-        style={{ background: "#efede7", boxShadow: "0 12px 28px rgba(41,16,12,0.25)" }}
-      >
-        <div className="relative mt-5 border border-dashed" style={{ borderColor: "#2a2a2a" }}>
-          <div className="flex gap-3 p-4 pt-0">
-            {/* polaroid with pin */}
-            <div className="relative -mt-5 w-[60%] shrink-0 -rotate-1">
-              <div
-                className="p-2.5 pb-3"
-                style={{ background: PAPER, boxShadow: "0 6px 16px rgba(0,0,0,0.25)" }}
-              >
-                <div style={{ background: "#c8c5be", padding: "3.2rem 0.9rem 0.9rem" }}>
-                  <div className="aspect-[8/7] overflow-hidden" style={{ background: "#8d8a84" }}>
+    <FlipCard
+      className="land w-full max-w-xl"
+      back={
+        <div className="id-card-back-content">
+          <p className="typewriter text-xs uppercase tracking-[0.3em]">Riya Sudrik · ID</p>
+          <p className="script text-5xl" style={{ color: "var(--oxblood)" }}>
+            A little about me
+          </p>
+          <p className="typewriter text-center text-sm leading-relaxed">
+            Based in Pune
+            <br />
+            Taurus · 24 April 2003
+          </p>
+          <p className="typewriter text-xs uppercase tracking-[0.2em]">
+            Currently obsessed with
+          </p>
+          <p className="script text-3xl" style={{ color: "var(--oxblood)" }}>
+            {currently}
+          </p>
+          <p className="typewriter mt-4 text-[10px] uppercase tracking-[0.2em] opacity-70">
+            click to flip back
+          </p>
+        </div>
+      }
+    >
+      <section className="w-full max-w-xl">
+        <div
+          className="p-6 sm:p-8"
+          style={{ background: "#efede7", boxShadow: "0 12px 28px rgba(41,16,12,0.25)" }}
+        >
+          <div
+            className="relative mt-5 border border-dashed"
+            style={{ borderColor: "#2a2a2a" }}
+          >
+            <div className="flex gap-3 p-4 pt-0">
+              {/* portrait and supplied frame */}
+              <div className="relative -mt-5 w-[66%] shrink-0 -rotate-1">
+                <div className="id-photo-frame">
+                  <div className="id-photo-window">
                     <MyPhoto />
                   </div>
+                  <Image
+                    className="id-frame-overlay"
+                    src="/contact/files%20(8)/frame-overlay.png"
+                    alt=""
+                    width={634}
+                    height={728}
+                    loading="eager"
+                    unoptimized
+                  />
                 </div>
               </div>
-              <SafetyPin className="absolute -right-4 -top-3 z-10 rotate-[22deg]" />
-            </div>
 
-            {/* title column */}
-            <div className="flex min-w-0 flex-1 flex-col">
-              <p
-                className="typewriter pt-4 text-right text-xs tracking-[0.2em]"
-                style={{ color: "#3a3a3a" }}
-              >
-                24.04.03
-              </p>
-              <div className="mt-3 flex flex-1 items-start justify-end gap-1 overflow-hidden">
-                <span
-                  className="script"
-                  style={{ writingMode: "vertical-rl", fontSize: "2.6rem", lineHeight: 1, color: BLACK }}
+              {/* title column */}
+              <div className="flex min-w-0 flex-1 flex-col">
+                <p
+                  className="typewriter pt-4 text-right text-xs tracking-[0.2em]"
+                  style={{ color: "#3a3a3a" }}
                 >
-                  I am just a girl
-                </span>
-                <span
-                  style={{
-                    writingMode: "vertical-rl",
-                    fontFamily: "var(--font-serif), serif",
-                    fontWeight: 700,
-                    letterSpacing: "0.14em",
-                    fontSize: "1.45rem",
-                    lineHeight: 1,
-                    color: BLACK,
-                  }}
-                >
-                  RIYA SUDRIK
-                </span>
+                  24.04.03
+                </p>
+                <div className="mt-3 flex flex-1 items-start justify-end gap-1 overflow-hidden">
+                  <span
+                    className="script"
+                    style={{
+                      writingMode: "vertical-rl",
+                      fontSize: "2.6rem",
+                      lineHeight: 1,
+                      color: BLACK,
+                    }}
+                  >
+                    I am just a girl
+                  </span>
+                  <span
+                    style={{
+                      writingMode: "vertical-rl",
+                      fontFamily: "var(--font-serif), serif",
+                      fontWeight: 700,
+                      letterSpacing: "0.14em",
+                      fontSize: "1.45rem",
+                      lineHeight: 1,
+                      color: BLACK,
+                    }}
+                  >
+                    RIYA SUDRIK
+                  </span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* table */}
-        <div className="mt-6 border border-[#1a1a1a]">
-          <Cell label="Name" ph="YOUR NAME HERE" hand="Riya Sudrik" className="border-b border-[#1a1a1a]" />
-          <Cell
-            label="Occupation"
-            ph="YOUR OCCUPATION HERE"
-            hand="whimsy diva"
-            className="border-b border-[#1a1a1a]"
-          />
-          <div className="grid grid-cols-[1.25fr_1fr] border-b border-[#1a1a1a]">
-            <Cell label="Born on" ph="YOUR BIRTHDATE" hand="24 April 2003" className="border-r border-[#1a1a1a]" />
-            <Cell label="Sign" ph="YOUR SIGN" hand="Taurus" />
-          </div>
-          <div className="grid grid-cols-[1fr_1.4fr]">
-            <Cell label="Born in" ph="YOUR CITY" hand="Pune" className="border-r border-[#1a1a1a]" />
-            <Cell label="Obsessed with" ph="YOUR OBSESSION" hand={currently} />
+          {/* table */}
+          <div className="id-info-table mt-6 border border-[#1a1a1a]">
+            <Cell
+              label="Name"
+              ph="YOUR NAME HERE"
+              hand="Riya Sudrik"
+              className="border-b border-[#1a1a1a]"
+            />
+            <Cell
+              label="Occupation"
+              ph="YOUR OCCUPATION HERE"
+              hand="whimsy diva"
+              className="border-b border-[#1a1a1a]"
+            />
+            <div className="grid grid-cols-[1.25fr_1fr] border-b border-[#1a1a1a]">
+              <Cell
+                label="Born on"
+                ph="YOUR BIRTHDATE"
+                hand="24 April 2003"
+                className="border-r border-[#1a1a1a]"
+              />
+              <Cell label="Sign" ph="YOUR SIGN" hand="Taurus" />
+            </div>
+            <div className="grid grid-cols-[1fr_1.4fr]">
+              <Cell
+                label="Born in"
+                ph="YOUR CITY"
+                hand="Pune"
+                className="border-r border-[#1a1a1a]"
+              />
+              <Cell label="Obsessed with" ph="YOUR OBSESSION" hand={currently} />
+            </div>
           </div>
         </div>
+      </section>
+    </FlipCard>
+  );
+}
+
+function Television({ today }: { today: string }) {
+  return (
+    <div className="intro-tv-entry land card-hover">
+      <figure className="tv-interest-card scroll-fly">
+        <Image
+          className="tv-interest-card-art"
+          src="/contact/files%20(8)/greenlacelove-cutout.png"
+          alt=""
+          width={736}
+          height={500}
+          sizes="(max-width: 860px) 76vw, 28vw"
+          unoptimized
+        />
+        <figcaption>
+          <RandomSassyPhrase />
+        </figcaption>
+        <Trinket
+          src="/contact/files%20(8)/cup-trinket.png"
+          width={635}
+          height={583}
+          className="tv-interest-cup"
+        />
+      </figure>
+      <div className="tv-moodboard">
+        <Image
+          className="tv-moodboard-wall"
+          src="/contact/files%20(8)/bg.jpg"
+          alt=""
+          width={675}
+          height={1200}
+          sizes="(max-width: 860px) 100vw, 40vw"
+          loading="eager"
+          unoptimized
+        />
+        <Trinket
+          src="/contact/files%20(8)/typewriter-cutout.png"
+          width={500}
+          height={500}
+          className="tv-wall-trinket tv-wall-typewriter"
+        />
+        <Trinket
+          src="/contact/files%20(8)/cherries-trinket.png"
+          width={620}
+          height={665}
+          className="tv-wall-trinket tv-wall-cherries"
+        />
+        <div className="tv-moodboard-pad scroll-fly">
+          <Image
+            className="tv-moodboard-pad-art"
+            src="/contact/files%20(8)/pad-cutout.png"
+            alt=""
+            width={675}
+            height={1200}
+            sizes="(max-width: 860px) 35vw, 18vw"
+            unoptimized
+          />
+          <p className="tv-moodboard-pad-date script">{today}</p>
+        </div>
+        <figure className="tv-set">
+          <div className="tv-frame">
+            <div className="tv-screen-window">
+              <video
+                className="tv-video"
+                aria-label="A home video playing on the TV"
+                autoPlay
+                controls={false}
+                controlsList="nodownload noremoteplayback"
+                disablePictureInPicture
+                disableRemotePlayback
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                tabIndex={-1}
+              >
+                <source
+                  src="/contact/files%20(8)/VID_20261203_155405.mp4"
+                  type="video/mp4"
+                />
+                Your browser does not support embedded video.
+              </video>
+            </div>
+            <Image
+              className="tv-frame-art"
+              src="/contact/files%20(8)/tv-frame.png"
+              alt=""
+              width={500}
+              height={500}
+              sizes="(max-width: 860px) 100vw, 35vw"
+              loading="eager"
+              unoptimized
+            />
+          </div>
+        </figure>
       </div>
-    </section>
+    </div>
   );
 }
 
 const FOLDER_SHAPE =
   "polygon(0 5%, 5% 5%, 7% 0, 24% 0, 26% 5%, 100% 5%, 100% 100%, 0 100%)";
-const TICKET =
-  "polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%)";
 
 const NOW: Record<string, string> = {
   music: "listening to",
@@ -238,12 +456,6 @@ const NOW: Record<string, string> = {
   hobbies: "into",
 };
 
-const STRIP_STYLES = [
-  { bg: "var(--chartreuse)", fg: "var(--fig)" },
-  { bg: "var(--chambray)", fg: "var(--fig)" },
-  { bg: "var(--capers)", fg: "var(--parcel)" },
-  { bg: "#f4f2ea", fg: "var(--oxblood)" },
-];
 const TILTS = [-4, 3, -2, 5, -5, 2];
 const STRIP_FROM = [
   from("-60vw", "40px", "-20deg"),
@@ -252,12 +464,14 @@ const STRIP_FROM = [
   from("55vw", "50px", "-25deg"),
   from("-40vw", "80px", "10deg"),
   from("40vw", "-80px", "-10deg"),
+  from("50vw", "20px", "-15deg"),
 ];
 const PINNED = [
-  "lg:absolute lg:left-[5%] lg:top-[70%] lg:w-[16%] lg:-rotate-6",
-  "lg:absolute lg:left-[27%] lg:top-[72%] lg:w-[15%] lg:rotate-3",
-  "lg:absolute lg:left-[49%] lg:top-[69%] lg:w-[16%] lg:-rotate-2",
-  "lg:absolute lg:left-[72%] lg:top-[71%] lg:w-[15%] lg:rotate-5",
+  "lg:absolute lg:left-[3%] lg:top-[72%] lg:w-[14%] lg:-rotate-6",
+  "lg:absolute lg:left-[21%] lg:top-[74%] lg:w-[14%] lg:rotate-3",
+  "lg:absolute lg:left-[39%] lg:top-[71%] lg:w-[14%] lg:-rotate-2",
+  "lg:absolute lg:left-[57%] lg:top-[73%] lg:w-[14%] lg:rotate-5",
+  "lg:absolute lg:left-[75%] lg:top-[72%] lg:w-[14%] lg:-rotate-3",
 ];
 
 export default async function Home() {
@@ -269,8 +483,17 @@ export default async function Home() {
 
   const hero = latest.find((e) => e.imageUrl);
   const withImg = latest.filter((e) => e.imageUrl && e !== hero);
-  const pinned = withImg.slice(0, 4);
+  const pinned = withImg.slice(0, 5);
   const records = latest.filter((e) => e.category === "music" && e.imageUrl).slice(0, 5);
+  const musicTracks = await Promise.all(
+    latest
+      .filter((e) => e.category === "music" && e.kind?.toLowerCase() === "song")
+      .slice(0, 5)
+      .map(async (entry) => {
+        const preview = await findMusicPreview(entry.name);
+        return { id: entry.id, name: entry.name, preview };
+      }),
+  );
   const others = withImg
     .filter((e) => e.category !== "music" && !pinned.includes(e))
     .slice(0, 6);
@@ -282,12 +505,13 @@ export default async function Home() {
       seen.add(e.category);
       return true;
     })
-    .slice(0, 6);
+    .slice(0, 7);
 
   const currently = latest[0]?.name ?? "nothing yet";
+  const today = formatMoodboardDate();
 
   return (
-    <main className="mx-auto max-w-6xl overflow-x-clip px-4 py-10">
+    <main className="mx-auto max-w-6xl px-4 py-10">
       <nav className="typewriter flex flex-wrap justify-center gap-x-6 gap-y-1 text-xs uppercase tracking-widest">
         {CATEGORIES.map((c) => (
           <Link key={c} href={`/${c}`} className="hover:underline">
@@ -297,13 +521,45 @@ export default async function Home() {
       </nav>
 
       <h1
-        className="script mt-6 text-center text-7xl sm:text-8xl"
+        className="hero-title script scroll-fly mt-6 text-center text-7xl sm:text-8xl"
+        aria-label="I am just a girl"
         style={{ color: "var(--oxblood)" }}
       >
         I am just a girl
       </h1>
 
-      <IdCard currently={currently} />
+      <div className="intro-layout scroll-fly">
+        <div className="intro-id-wrap scroll-fly">
+          <Trinket
+            src="/contact/files%20(8)/monstera-leaf-trinket.png"
+            width={620}
+            height={750}
+            className="id-scene-trinket id-trinket-leaf"
+            style={scatteredTrinketStyle([75, 78], [-1.6, 1.4])}
+          />
+          <Trinket
+            src="/contact/files%20(8)/blue-orchid-trinket.png"
+            width={724}
+            height={667}
+            className="id-scene-trinket id-trinket-orchid"
+            style={scatteredTrinketStyle([19, 22], [-3.4, -1.1])}
+          />
+          <Trinket
+            src="/contact/files%20(8)/star-trinket.png"
+            width={479}
+            height={457}
+            className="id-scene-trinket id-trinket-star"
+          />
+          <span className="id-ticket-trinket scroll-fly" aria-hidden="true">
+            STAY
+            <br />
+            GOLD
+          </span>
+          <IdCard currently={currently} />
+        </div>
+        <LidNoteScene />
+        <Television today={today} />
+      </div>
 
       {/* folder */}
       <section className="relative mt-24 flex flex-col items-center gap-10 px-6 py-16 lg:block lg:h-[900px] lg:p-0">
@@ -319,25 +575,9 @@ export default async function Home() {
           interests
         </p>
 
-        <p
-          className="script pointer-events-none absolute bottom-3 left-0 hidden w-full select-none text-center leading-none lg:block"
-          style={{
-            fontSize: "clamp(4rem, 11vw, 9rem)",
-            color: "transparent",
-            WebkitTextStroke: "1px rgba(229,227,218,0.4)",
-          }}
-        >
-          my interests
-        </p>
-
-        <Star size={34} className="fly absolute left-[2%] top-[9%] hidden lg:block" style={from("-30vw", "-20px")} />
-        <Star size={44} className="fly absolute right-[2%] top-[47%] hidden lg:block" style={from("30vw", "40px")} />
-        <Star size={26} className="fly absolute left-[48%] top-[6%] hidden lg:block" style={from("10vw", "-60px")} />
-        <Star size={38} className="fly absolute left-[3%] top-[64%] hidden lg:block" style={from("-20vw", "60px")} />
-
         {/* index card */}
         <div
-          className="fly relative z-[6] w-full max-w-md p-6 pl-10 lg:absolute lg:left-[5%] lg:top-[8%] lg:w-[42%] lg:max-w-none lg:-rotate-1"
+          className="fly card-hover relative z-[6] w-full max-w-md p-6 pl-10 lg:absolute lg:left-[5%] lg:top-[8%] lg:w-[42%] lg:max-w-none lg:-rotate-1"
           style={{
             background: "var(--parcel)",
             boxShadow: "0 12px 26px rgba(41,16,12,0.45)",
@@ -386,14 +626,14 @@ export default async function Home() {
 
         {/* blue note */}
         <div
-          className="fly relative z-[7] w-full max-w-xs p-5 lg:absolute lg:left-[51%] lg:top-[14%] lg:w-[20%] lg:max-w-none lg:rotate-4"
+          className="fly card-hover relative z-[7] w-full max-w-xs p-5 lg:absolute lg:left-[51%] lg:top-[14%] lg:w-[20%] lg:max-w-none lg:rotate-4"
           style={{
             background: "var(--chambray)",
             boxShadow: "0 8px 18px rgba(41,16,12,0.4)",
             ...from("30vw", "60px", "30deg"),
           }}
         >
-          <Tape color="rgba(191,176,101,0.85)" className="-top-3 left-1/2 -translate-x-1/2 rotate-2" />
+          <Tape className="-top-3 left-1/2 -translate-x-1/2 rotate-2" />
           <p className="script text-4xl leading-none" style={{ color: "var(--oxblood)" }}>
             Welcome to my world
           </p>
@@ -404,10 +644,10 @@ export default async function Home() {
 
         {/* hero polaroid */}
         <div
-          className="fly relative z-[8] w-52 rotate-3 lg:absolute lg:right-[3%] lg:top-[5%] lg:w-[22%]"
+          className="fly card-hover relative z-[8] w-52 rotate-3 lg:absolute lg:right-[3%] lg:top-[5%] lg:z-[8] lg:w-[22%]"
           style={from("40vw", "-40px", "30deg")}
         >
-          <Clip className="absolute -top-8 left-6 z-10" />
+          <SpiralPin className="absolute -top-8 left-6 z-10 h-11 w-11 -rotate-12 object-contain" />
           <Link
             href={hero ? `/${hero.category}` : "/music"}
             className="block p-3 pb-7 transition-transform hover:scale-105"
@@ -429,27 +669,34 @@ export default async function Home() {
         </div>
 
         {/* strips */}
-        <div className="relative z-[6] flex w-full max-w-lg flex-wrap justify-center gap-3 lg:absolute lg:left-[5%] lg:top-[54%] lg:w-[90%] lg:max-w-none lg:justify-start">
+        <div className="interest-label-row relative z-[6] flex w-full max-w-lg flex-wrap justify-center gap-3 lg:absolute lg:left-[3%] lg:top-[50%] lg:w-[94%] lg:max-w-none lg:flex-nowrap lg:justify-between lg:gap-2">
           {nowItems.map((e, i) => {
-            const s = STRIP_STYLES[i % STRIP_STYLES.length];
             return (
               <Link
                 key={e.id}
                 href={`/${e.category}`}
-                className="fly block px-6 py-2 transition-transform hover:z-30 hover:scale-110"
+                className="interest-lace-label fly card-hover transition-transform hover:z-30 hover:scale-110"
                 style={{
-                  background: s.bg,
-                  color: s.fg,
-                  clipPath: TICKET,
                   rotate: `${TILTS[i % TILTS.length]}deg`,
-                  filter: "drop-shadow(0 4px 4px rgba(41,16,12,0.4))",
+                  filter: "drop-shadow(0 3px 4px rgba(41,16,12,0.2))",
                   ...STRIP_FROM[i % STRIP_FROM.length],
                 }}
               >
-                <span className="typewriter block text-[10px] uppercase tracking-[0.25em]">
-                  {NOW[e.category] ?? e.category}
+                <Image
+                  className="interest-lace-label-art"
+                  src="/contact/files%20(8)/label-cutout.png"
+                  alt=""
+                  width={623}
+                  height={607}
+                  sizes="(max-width: 860px) 42vw, 11vw"
+                  unoptimized
+                />
+                <span className="interest-lace-label-copy">
+                  <span className="interest-lace-label-kicker typewriter">
+                    {NOW[e.category] ?? e.category}
+                  </span>
+                  <span className="interest-lace-label-title script">{e.name}</span>
                 </span>
-                <span className="script block text-2xl leading-none">{e.name}</span>
               </Link>
             );
           })}
@@ -460,14 +707,11 @@ export default async function Home() {
           <Link
             key={e.id}
             href={`/${e.category}`}
-            className={`fly relative z-[5] block w-44 transition-transform hover:z-30 hover:scale-105 ${PINNED[i]}`}
+            className={`fly card-hover relative z-[5] block w-44 transition-transform hover:z-30 hover:scale-105 ${PINNED[i]}`}
             style={from(i % 2 ? "30vw" : "-30vw", "60px", i % 2 ? "20deg" : "-20deg")}
           >
             <div className="p-2 pb-3" style={{ background: PAPER, boxShadow: "0 6px 14px rgba(41,16,12,0.45)" }}>
-              <Tape
-                color={i % 2 ? "rgba(169,192,203,0.85)" : "rgba(191,176,101,0.85)"}
-                className="-top-3 left-1/2 w-16 -translate-x-1/2 -rotate-3"
-              />
+              <Tape className="-top-3 left-1/2 -translate-x-1/2 -rotate-3" />
               <div className="aspect-square overflow-hidden" style={{ background: "var(--parcel)" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={e.imageUrl!} alt={e.name} className="h-full w-full object-cover" />
@@ -482,7 +726,7 @@ export default async function Home() {
       </section>
 
       {/* vinyl */}
-      <section className="mt-28">
+      <section className="music-scene relative mt-28">
         <h2
           className="script fly text-center text-6xl sm:text-7xl"
           style={{ color: "var(--oxblood)", ...from("0px", "60px") }}
@@ -492,7 +736,8 @@ export default async function Home() {
         <p className="typewriter mt-1 text-center text-[11px] uppercase tracking-[0.3em]">
           hover a record
         </p>
-        <div className="mt-14 flex flex-wrap justify-center gap-x-6 gap-y-20 pb-6">
+        <MusicPlayer tracks={musicTracks} />
+        <div className="relative z-[1] mt-14 flex flex-wrap justify-center gap-x-6 gap-y-20 pb-6">
           {records.map((r, i) => (
             <Vinyl
               key={r.id}
@@ -515,29 +760,26 @@ export default async function Home() {
 
       {/* polaroid pile */}
       {others.length > 0 && (
-        <section className="mt-28">
+        <section className="mt-20">
           <h2
             className="script fly text-center text-6xl sm:text-7xl"
             style={{ color: "var(--oxblood)", ...from("0px", "60px") }}
           >
             everything else
           </h2>
-          <div className="mx-auto mt-14 flex max-w-5xl flex-wrap justify-center gap-x-10 gap-y-16 px-4">
+          <div className="others-grid mx-auto mt-8 w-full">
             {others.map((e, i) => (
               <Link
                 key={e.id}
                 href={`/${e.category}`}
-                className="fly relative block w-48 transition-transform hover:z-30 hover:scale-105 sm:w-52"
+                className="fly card-hover relative mx-auto block w-full max-w-xs transition-transform hover:z-30 hover:scale-105"
                 style={{
                   rotate: `${TILTS[i % TILTS.length]}deg`,
                   ...from(i % 2 ? "45vw" : "-45vw", "30px", i % 2 ? "25deg" : "-25deg"),
                 }}
               >
                 <div className="p-2 pb-4" style={{ background: PAPER, boxShadow: "0 8px 18px rgba(41,16,12,0.45)" }}>
-                  <Tape
-                    color={i % 2 ? "rgba(169,192,203,0.85)" : "rgba(191,176,101,0.85)"}
-                    className="-top-3 left-1/2 w-16 -translate-x-1/2 -rotate-3"
-                  />
+                  <Tape className="-top-3 left-1/2 -translate-x-1/2 -rotate-3" />
                   <div className="aspect-square overflow-hidden" style={{ background: "var(--parcel)" }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={e.imageUrl!} alt={e.name} className="h-full w-full object-cover" />
@@ -565,6 +807,8 @@ export default async function Home() {
       >
         Riya Sudrik
       </p>
+
+      <ContactEnvelope />
     </main>
   );
 }

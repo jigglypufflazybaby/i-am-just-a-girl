@@ -98,21 +98,34 @@ async function fromItunes(name: string, entity: "song" | "album") {
     });
     const data = await res.json();
     const hit = (data?.results ?? []).find(
-      (r: Record<string, string>) =>
-        r.artworkUrl100 &&
-        matchScore(
-          name,
-          `${r.trackName ?? ""} ${r.collectionName ?? ""} ${r.artistName ?? ""}`,
-        ) >= 0.6,
+      (r: Record<string, string>) => {
+        const candidateName = entity === "song" ? r.trackName : r.collectionName;
+        return r.artworkUrl100 && matchScore(name, candidateName ?? "") >= 0.6;
+      },
     );
     if (!hit) return null;
     return {
       imageUrl: (hit.artworkUrl100 as string).replace("100x100bb", "1000x1000bb"),
       sourceUrl: (hit.trackViewUrl ?? hit.collectionViewUrl ?? null) as string | null,
+      previewUrl: (hit.previewUrl as string | undefined) ?? null,
+      trackName: (hit.trackName as string | undefined) ?? name,
+      artistName: (hit.artistName as string | undefined) ?? "",
     };
   } catch {
     return null;
   }
+}
+
+export async function findMusicPreview(name: string) {
+  const result = await fromItunes(name, "song");
+  if (!result?.previewUrl) return null;
+
+  return {
+    url: result.previewUrl,
+    title: result.trackName,
+    artist: result.artistName,
+    sourceUrl: result.sourceUrl,
+  };
 }
 
 async function fromOpenLibrary(name: string) {

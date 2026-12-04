@@ -15,7 +15,7 @@ export function Vinyl({
   return (
     <Link
       href={href}
-      className="vinyl group relative mr-24 block aspect-square w-40 sm:mr-28 sm:w-48"
+      className="vinyl card-hover group relative mr-24 block aspect-square w-40 sm:mr-28 sm:w-48"
       style={style}
     >
       {/* record, slides out from behind the sleeve */}

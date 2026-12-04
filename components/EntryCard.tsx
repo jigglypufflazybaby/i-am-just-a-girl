@@ -1,4 +1,5 @@
 import { deleteEntry } from "@/app/actions";
+import Image from "next/image";
 
 type Entry = {
   id: number;
@@ -12,18 +13,11 @@ type Entry = {
 };
 
 const PAPERS = ["#a9c0cb", "#f5efc6", "#a5bcd6", "#bfb065"];
-const TAPES = [
-  "rgba(90,29,34,0.6)",
-  "rgba(191,176,101,0.75)",
-  "rgba(169,192,203,0.8)",
-  "rgba(83,70,28,0.55)",
-];
 const TILTS = [-3, 2, -1.5, 3, -2.5, 1];
 
 export function EntryCard({ entry }: { entry: Entry }) {
   const tilt = TILTS[entry.id % TILTS.length];
   const paper = PAPERS[entry.id % PAPERS.length];
-  const tape = TAPES[(entry.id + 1) % TAPES.length];
 
   return (
     <article
@@ -57,13 +51,14 @@ export function EntryCard({ entry }: { entry: Entry }) {
         style={{ background: "#fbf9f1", boxShadow: "0 6px 16px rgba(41,16,12,0.3)" }}
       >
         {/* washi tape */}
-        <div
-          className="absolute -top-3 left-1/2 h-6 w-20 -translate-x-1/2 -rotate-3"
-          style={{
-            background: tape,
-            backgroundImage:
-              "repeating-linear-gradient(45deg, rgba(255,255,255,0.3) 0 4px, transparent 4px 9px)",
-          }}
+        <Image
+          src="/contact/files%20(8)/stor-cutout.png"
+          alt=""
+          aria-hidden="true"
+          width={736}
+          height={736}
+          className="pointer-events-none absolute -top-4 left-1/2 z-10 h-9 w-9 -translate-x-1/2 -rotate-6 object-contain"
+          unoptimized
         />
 
         <div
