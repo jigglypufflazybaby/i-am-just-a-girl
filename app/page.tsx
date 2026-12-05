@@ -98,6 +98,15 @@ function LidNoteScene() {
         className="lid-note-matcha"
       />
       <figcaption className="lid-note-copy script">stay soft, stay sharp</figcaption>
+      <div className="lid-note-gingham" aria-hidden="true" />
+      <Image
+        className="lid-note-miffy"
+        src="/contact/files%20(8)/miffi-pin.png"
+        alt=""
+        width={396}
+        height={517}
+        unoptimized
+      />
       <div className="lid-note-trinkets" aria-hidden="true">
         <div className="lid-note-polaroid">
           <div className="lid-note-polaroid-image">
@@ -239,7 +248,7 @@ function IdCard({ currently }: { currently: string }) {
     >
       <section className="w-full max-w-xl">
         <div
-          className="p-6 sm:p-8"
+          className="p-5 sm:p-6"
           style={{ background: "#efede7", boxShadow: "0 12px 28px rgba(41,16,12,0.25)" }}
         >
           <div
@@ -248,7 +257,7 @@ function IdCard({ currently }: { currently: string }) {
           >
             <div className="flex gap-3 p-4 pt-0">
               {/* portrait and supplied frame */}
-              <div className="relative -mt-5 w-[66%] shrink-0 -rotate-1">
+              <div className="relative -mt-5 w-[62%] shrink-0 -rotate-1">
                 <div className="id-photo-frame">
                   <div className="id-photo-window">
                     <MyPhoto />
@@ -398,7 +407,7 @@ function Television({ today }: { today: string }) {
             sizes="(max-width: 860px) 35vw, 18vw"
             unoptimized
           />
-          <p className="tv-moodboard-pad-date script">{today}</p>
+          <p className="tv-moodboard-pad-date typewriter">{today}</p>
         </div>
         <figure className="tv-set">
           <div className="tv-frame">
@@ -557,6 +566,9 @@ export default async function Home() {
           </span>
           <IdCard currently={currently} />
         </div>
+        <div className="notes-book" aria-hidden="true">
+          <span className="script">notes</span>
+        </div>
         <LidNoteScene />
         <Television today={today} />
       </div>
@@ -684,10 +696,10 @@ export default async function Home() {
               >
                 <Image
                   className="interest-lace-label-art"
-                  src="/contact/files%20(8)/label-cutout.png"
+                  src="/contact/files%20(8)/label-cream.png"
                   alt=""
-                  width={623}
-                  height={607}
+                  width={543}
+                  height={373}
                   sizes="(max-width: 860px) 42vw, 11vw"
                   unoptimized
                 />

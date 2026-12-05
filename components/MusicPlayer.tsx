@@ -140,7 +140,7 @@ export function MusicPlayer({ tracks }: { tracks: MusicTrack[] }) {
   return (
     <div className="music-player">
       <p className="typewriter text-[10px] uppercase tracking-[0.22em] opacity-70">
-        short official preview
+       
       </p>
       <div className={`mp3-player-device${isPlaying ? " is-playing" : ""}`}>
         <Image

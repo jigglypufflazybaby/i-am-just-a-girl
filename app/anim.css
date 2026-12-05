@@ -391,9 +391,9 @@
   z-index: 1;
   display: grid;
   width: clamp(7.5rem, 11vw, 9.5rem);
-  aspect-ratio: 623 / 607;
+  aspect-ratio: 543 / 373;
   place-items: center;
-  color: #46513a;
+  color: #4a3a30;
 }
 
 .interest-lace-label-art {
@@ -410,7 +410,7 @@
   position: relative;
   z-index: 1;
   display: flex;
-  width: 72%;
+  width: 68%;
   flex-direction: column;
   align-items: center;
   gap: 0.2rem;
@@ -426,7 +426,7 @@
 
 .interest-lace-label-title {
   max-width: 100%;
-  font-size: clamp(1.05rem, 1.5vw, 1.4rem);
+  font-size: clamp(0.95rem, 1.3vw, 1.2rem);
   line-height: 1.05;
   overflow-wrap: anywhere;
 }
@@ -530,9 +530,9 @@
   width: 68%;
   margin: 0;
   color: #4b2f3d;
-  font-size: clamp(0.65rem, 1vw, 0.88rem);
-  font-weight: 700;
-  line-height: 1.16;
+  font-size: clamp(0.5rem, 0.8vw, 0.68rem);
+  font-weight: 400;
+  line-height: 1.3;
   text-align: center;
   text-shadow: 0 1px 1px rgba(255, 255, 255, 0.92);
   transform: rotate(-1deg);
@@ -786,9 +786,9 @@
   width: min(100%, 36rem);
   margin: 2rem auto 0;
   padding: 1.25rem;
-  border: 1px solid rgba(91, 48, 42, 0.32);
-  background: rgba(248, 245, 235, 0.9);
-  box-shadow: 0 6px 16px rgba(41, 16, 12, 0.12);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .mp3-player-device {
@@ -1353,7 +1353,7 @@
   }
 
   .tv-moodboard-pad-date {
-    font-size: clamp(0.58rem, 2vw, 0.72rem);
+    font-size: clamp(0.5rem, 1.7vw, 0.62rem);
   }
 
   .intro-layout {
@@ -1719,15 +1719,15 @@
   z-index: 8;
   bottom: 5%;
   left: 50%;
-  padding: 0.75rem 1.25rem;
+  padding: 0.45rem 0.9rem;
   transform: translateX(-50%);
   border: 1px solid rgba(255, 255, 255, 0.78);
   border-radius: 999px;
   background: rgba(248, 245, 235, 0.94);
   color: #344b5e;
   font-family: var(--font-typewriter), monospace;
-  font-size: clamp(0.7rem, 1.1vw, 0.9rem);
-  letter-spacing: 0.15em;
+  font-size: clamp(0.55rem, 0.85vw, 0.7rem);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
   transition: background 0.2s ease, transform 0.2s ease;
@@ -1878,8 +1878,8 @@
 
   .envelope-button {
     bottom: 5%;
-    padding: 0.65rem 1rem;
-    font-size: 0.65rem;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.55rem;
   }
 
   .contact-bottom-note {
@@ -1919,5 +1919,181 @@
   .contact-letter,
   .envelope-button {
     transition: none;
+  }
+}
+
+/* ===== Desktop scrapbook collage (matches the Figma first page) ===== */
+.notes-book,
+.lid-note-gingham,
+.lid-note-miffy {
+  display: none;
+}
+
+@media (min-width: 861px) {
+  .intro-layout {
+    display: block;
+    max-width: 70rem;
+    aspect-ratio: 820 / 600;
+    margin: 2.5rem auto 8rem;
+  }
+
+  /* let every piece position itself against .intro-layout */
+  .intro-id-wrap,
+  .intro-tv-entry,
+  .tv-moodboard {
+    display: contents;
+  }
+
+  /* ID card */
+  .intro-layout .id-card-flip {
+    position: absolute;
+    z-index: 2;
+    top: 6.7%;
+    left: 6.5%;
+    width: 40%;
+    max-width: none;
+    margin: 0;
+  }
+
+  .id-ticket-trinket {
+    display: none;
+  }
+
+  /* stickers around the ID card */
+  .intro-layout .id-trinket-star {
+    top: 1.7%;
+    left: 1.8%;
+    width: 9.8%;
+  }
+  .intro-layout .id-trinket-orchid {
+    top: 0.5%;
+    left: 38.7%;
+    width: 9%;
+  }
+  .intro-layout .id-trinket-leaf {
+    top: 80%;
+    left: 85.7%;
+    width: 13.7%;
+  }
+  .intro-layout .tv-wall-cherries {
+    top: 64%;
+    left: 1.6%;
+    right: auto;
+    width: 10%;
+  }
+  .intro-layout .tv-wall-typewriter {
+    top: 83%;
+    left: 21.3%;
+    width: 12.5%;
+  }
+
+  /* notes book */
+  .notes-book {
+    position: absolute;
+    z-index: 6;
+    top: 39.7%;
+    left: 0.4%;
+    display: grid;
+    width: 9%;
+    aspect-ratio: 74 / 93;
+    place-items: center;
+    border-radius: 3px 7px 7px 3px;
+    background: url("/contact/files%20(8)/leather.jpg") center / cover;
+    box-shadow: 3px 6px 10px rgba(41, 16, 12, 0.35), inset 4px 0 5px rgba(0, 0, 0, 0.35);
+    color: #d9b56a;
+    font-size: clamp(0.7rem, 1.3vw, 1rem);
+    transform: rotate(4deg);
+  }
+
+  /* silver tin */
+  .intro-layout .lid-note-scene {
+    top: 40%;
+    left: 43.9%;
+    width: 18.5%;
+    transform: rotate(-5deg);
+  }
+  .lid-note-scrap,
+  .lid-note-trinkets {
+    display: none;
+  }
+  .intro-layout .lid-note-matcha {
+    top: -56%;
+    left: 24%;
+    width: 46%;
+  }
+  .lid-note-gingham {
+    position: absolute;
+    z-index: 2;
+    display: block;
+    top: 56%;
+    right: 8%;
+    bottom: 8%;
+    left: 8%;
+    border-radius: 4px;
+    background:
+      repeating-linear-gradient(0deg, rgba(110, 72, 48, 0.72) 0 9px, transparent 9px 18px),
+      repeating-linear-gradient(90deg, rgba(110, 72, 48, 0.72) 0 9px, transparent 9px 18px),
+      #f6f3ec;
+    box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.3);
+  }
+  .lid-note-miffy {
+    position: absolute;
+    z-index: 3;
+    display: block;
+    top: -5.5%;
+    right: 4%;
+    width: 18%;
+    height: auto;
+    transform: rotate(8deg);
+  }
+
+  /* lace paper behind the TV */
+  .intro-layout .tv-moodboard-wall {
+    inset: auto;
+    top: 6.7%;
+    left: 47.9%;
+    width: 40.5%;
+    height: 86.7%;
+    opacity: 0.92;
+    transform: rotate(-1.5deg);
+    filter: drop-shadow(0 6px 8px rgba(48, 37, 31, 0.2));
+  }
+
+  /* green lace label + cup */
+  .intro-layout .tv-interest-card {
+    position: absolute;
+    top: 2.2%;
+    left: 58.9%;
+    width: 28.3%;
+    margin: 0;
+  }
+  .intro-layout .tv-interest-cup {
+    top: 75%;
+    bottom: auto;
+    left: 74%;
+    width: 32%;
+  }
+
+  /* clipboard */
+  .intro-layout .tv-moodboard-pad {
+    top: 33.3%;
+    right: auto;
+    left: 80.9%;
+    width: 12.4%;
+    height: 22%;
+    transform: rotate(8deg);
+  }
+  .intro-layout .tv-moodboard-pad-art {
+    object-fit: fill;
+  }
+
+  /* TV */
+  .intro-layout .tv-set {
+    position: absolute;
+    top: 46%;
+    left: 55.5%;
+    width: 33%;
+    max-width: none;
+    margin: 0;
   }
 }
